@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08241A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="골프 거리">
+<title>골프 거리측정기</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 1. 측정 (카메라 조준) ============ -->
+<section class="screen active" id="scr-measure">
+  <video id="cam" playsinline muted autoplay></video>
+  <div class="scope"><div class="scope-ring"></div></div>
+  <div class="drag-zone" id="drag-zone"></div>
+
+  <div class="m-top">
+    <div class="club-pill"><i class="fas fa-golf-ball"></i><b data-bind="m.club">--</b><small>추천<br>클럽</small></div>
+    <button class="chip" data-act="adj" data-on="adjoff"><i class="fas fa-mountain"></i><span data-bind="adj"></span></button>
+  </div>
+
+  <div class="m-above">
+    <div class="lbl">보정 거리 · PLAYS LIKE</div>
+    <div class="num-xl"><span data-bind="m.plays">---</span><small data-bind="unit">m</small></div>
+  </div>
+
+  <div class="reticle">
+    <svg viewBox="-100 -100 200 200" width="200" height="200" aria-hidden="true">
+      <circle r="62" fill="none" stroke="rgba(241,235,220,.55)" stroke-width="1.5"/>
+      <path d="M-96 0H-14M14 0H96M0 -96V-14M0 14V96" stroke="#F1EBDC" stroke-width="2"/>
+    </svg>
+    <div class="fline top"></div>
+    <div class="fline bot"></div>
+  </div>
+
+  <div class="m-below">
+    <div class="num-l"><span data-bind="m.raw">---</span><small data-bind="unit">m</small><em>직선 거리</em></div>
+    <div class="m-elev"><i class="fas fa-mountain"></i> 높낮이 <span data-bind="m.elev">–</span><small data-bind="unit">m</small></div>
+    <div class="m-aim" data-bind="m.aim"></div>
+  </div>
+
+  <button class="wind-dial" data-act="windsheet" aria-label="바람 설정">
+    <i class="fas fa-wind wind-ic"></i>
+    <span class="wind-arrow" data-rot="m.wind"><i class="fas fa-arrow-down"></i></span>
+    <span class="wind-sp" data-bind="m.wspeed"></span>
+  </button>
+
+  <div class="m-panel">
+    <div class="panel-hint">－ ＋ 또는 화면을 위아래로 끌어서 <b>두 연두색 줄</b>을 깃대 꼭대기와 바닥에 맞추세요</div>
+    <div class="row">
+      <button class="btn round" data-hold="spread" data-v="-1" aria-label="줄 좁히기"><i class="fas fa-minus"></i></button>
+      <button class="btn round" data-hold="spread" data-v="1" aria-label="줄 넓히기"><i class="fas fa-plus"></i></button>
+      <button class="btn lime grow" data-act="freeze" data-on="frozen"><i class="fas fa-crosshairs"></i><span data-bind="m.freeze">측정 고정</span></button>
+    </div>
+    <div class="row zooms">
+      <span class="lbl">확대</span>
+      <button class="btn sm" data-act="zoom" data-v="1" data-on="zoom:1">×1</button>
+      <button class="btn sm" data-act="zoom" data-v="2" data-on="zoom:2">×2</button>
+      <button class="btn sm" data-act="zoom" data-v="4" data-on="zoom:4">×4</button>
+      <button class="btn sm" data-act="zoom" data-v="8" data-on="zoom:8">×8</button>
+    </div>
+  </div>
+
+  <div class="cam-start" data-show="camoff">
+    <div class="hero">AIM.<br>MEASURE.<br><span>PLAY.</span></div>
+    <h2>카메라로 깃대를 조준하세요</h2>
+    <p>화면의 두 줄을 깃대 꼭대기와 바닥에 맞추면<br>거리와 보정 거리가 나와요.<br>더 정확한 거리는 아래 <b>지도</b> 탭을 쓰세요.</p>
+    <button class="btn lime xl" data-act="camstart"><i class="fas fa-video"></i> 카메라 켜기</button>
+  </div>
+</section>
+
+<!-- ============ 2. 지도 (GPS) ============ -->
+<section class="screen" id="scr-map">
+  <div id="map"></div>
+  <div class="map-card card">
+    <div class="grid4">
+      <div class="cell"><div class="lbl">핀까지 · TO FLAG</div><div class="num"><span data-bind="mp.raw">---</span><small data-bind="unit">m</small></div></div>
+      <div class="cell"><div class="lbl">높낮이 · ELEV</div><div class="num"><span data-bind="mp.elev">–</span><small data-bind="unit">m</small></div></div>
+      <div class="cell hi"><div class="lbl">보정 거리 · PLAYS</div><div class="num"><span data-bind="mp.plays">---</span><small data-bind="unit">m</small></div></div>
+      <div class="cell"><div class="lbl">추천 클럽 · CLUB</div><div class="num" data-bind="mp.club">--</div></div>
+    </div>
+    <div class="lay-row" data-show="mp.lay">
+      <div><span class="lbl">레이업까지</span> <b data-bind="mp.lay1"></b></div>
+      <div><span class="lbl">레이업→핀</span> <b data-bind="mp.lay2"></b></div>
+    </div>
+    <div class="m-aim dark" data-show="mp.aim" data-bind="mp.aim"></div>
+    <div class="hint" data-show="mp.hint"><i class="fas fa-hand-point-up"></i> <span data-bind="mp.hint"></span></div>
+    <button class="info-row" data-act="windsheet">
+      <span><i class="fas fa-satellite"></i> <span data-bind="gps"></span></span>
+      <span><i class="fas fa-wind"></i> <span data-bind="mp.wind"></span></span>
+      <span><i class="fas fa-thermometer-half"></i> <span data-bind="wx"></span></span>
+    </button>
+  </div>
+  <div class="map-btns">
+    <button class="mbtn" data-act="me"><i class="fas fa-location-arrow"></i><span>내 위치</span></button>
+    <button class="mbtn" data-act="zin"><i class="fas fa-search-plus"></i><span>확대</span></button>
+    <button class="mbtn" data-act="zout"><i class="fas fa-search-minus"></i><span>축소</span></button>
+    <button class="mbtn" data-act="origin" data-on="origin"><i class="fas fa-street-view"></i><span data-bind="mp.originBtn">출발점</span></button>
+    <button class="mbtn warn" data-act="clearpin"><i class="fas fa-eraser"></i><span>핀 지우기</span></button>
+  </div>
+</section>
+
+<!-- ============ 3. 클럽 ============ -->
+<section class="screen scroll" id="scr-clubs">
+  <header class="page-h">
+    <div class="lbl">THE BAG</div>
+    <h1>내 클럽</h1>
+    <p>클럽마다 평균 비거리(공이 떠서 날아간 거리)를 맞춰 두면, 거리에 맞는 클럽을 추천해 드려요. 안 쓰는 클럽은 왼쪽 네모를 눌러 끄세요.</p>
+  </header>
+  <div id="club-list"></div>
+  <h2 class="sec-h"><i class="fas fa-chart-bar"></i> 클럽 간격 보고서</h2>
+  <div class="card" id="gap-chart"></div>
+  <button class="btn ghost" data-act="resetclubs"><i class="fas fa-undo"></i> 기본값으로 되돌리기</button>
+</section>
+
+<!-- ============ 4. 기록 ============ -->
+<section class="screen scroll" id="scr-record">
+  <header class="page-h">
+    <div class="lbl">SHOT TRACKER</div>
+    <h1>샷 거리 기록</h1>
+  </header>
+  <div class="card lime-card" data-show="rec.idle">
+    <p>공을 치기 전에 <b>친 자리 저장</b>을 누르고,<br>공 있는 곳까지 걸어가서 <b>떨어진 자리 저장</b>을 누르세요.</p>
+    <button class="btn dark xl" data-act="recstart"><i class="fas fa-golf-ball"></i> 친 자리 저장</button>
+  </div>
+  <div class="card lime-card" data-show="rec.pending">
+    <div class="lbl">친 자리에서 지금까지 거리</div>
+    <div class="num-xl dark"><span data-bind="rec.live">---</span><small data-bind="unit">m</small></div>
+    <button class="btn dark xl" data-act="recend"><i class="fas fa-flag"></i> 떨어진 자리 저장</button>
+    <button class="btn ghost dark-line" data-act="reccancel">취소</button>
+  </div>
+  <div class="gps-line"><i class="fas fa-satellite"></i> <span data-bind="gps"></span></div>
+  <h2 class="sec-h"><i class="fas fa-golf-ball"></i> 클럽별 평균</h2>
+  <div id="rec-stats"></div>
+  <h2 class="sec-h"><i class="fas fa-history"></i> 최근 기록</h2>
+  <div id="rec-list"></div>
+  <button class="btn ghost danger" data-act="recclear"><i class="fas fa-trash-alt"></i> 모든 기록 지우기</button>
+</section>
+
+<!-- ============ 5. 설정 ============ -->
+<section class="screen scroll" id="scr-settings">
+  <header class="page-h">
+    <div class="lbl">SETTINGS</div>
+    <h1>설정</h1>
+  </header>
+
+  <div class="set-group">
+    <h3><i class="fas fa-ruler-horizontal"></i> 거리 단위</h3>
+    <div class="seg">
+      <button class="btn" data-act="unit" data-v="m" data-on="unit:m">미터 (m)</button>
+      <button class="btn" data-act="unit" data-v="yd" data-on="unit:yd">야드 (yd)</button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-mountain"></i> 거리 보정 (경사·바람·기온)</h3>
+    <p>대회에서는 보정 기능을 쓸 수 없어요. <b>끔</b>으로 하면 직선 거리만 보여요.</p>
+    <div class="seg">
+      <button class="btn" data-act="setadj" data-v="on" data-on="adj:on">켬</button>
+      <button class="btn" data-act="setadj" data-v="off" data-on="adj:off">끔 (대회용)</button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-wind"></i> 바람</h3>
+    <p data-bind="w.summary"></p>
+    <button class="btn dark wide" data-act="windsheet">바람 설정 열기</button>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-thermometer-half"></i> 날씨</h3>
+    <p data-bind="wx.long"></p>
+    <button class="btn dark wide" data-act="wxrefresh"><i class="fas fa-sync-alt"></i> 날씨 새로 받기</button>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-flag"></i> 깃대 높이</h3>
+    <p>카메라 측정의 기준이에요. 보통 골프장 깃대는 2.13m예요.</p>
+    <div class="stepper">
+      <button class="btn round" data-hold="flagH" data-v="-1"><i class="fas fa-minus"></i></button>
+      <div class="val" data-bind="set.flagH"></div>
+      <button class="btn round" data-hold="flagH" data-v="1"><i class="fas fa-plus"></i></button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-mobile-alt"></i> 폰을 드는 높이</h3>
+    <p>카메라로 높낮이를 잴 때 써요. 눈높이 정도(약 1.5m)면 돼요.</p>
+    <div class="stepper">
+      <button class="btn round" data-hold="eyeH" data-v="-1"><i class="fas fa-minus"></i></button>
+      <div class="val" data-bind="set.eyeH"></div>
+      <button class="btn round" data-hold="eyeH" data-v="1"><i class="fas fa-plus"></i></button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-crosshairs"></i> 카메라 맞추기 (한 번만)</h3>
+    <p>폰마다 카메라가 달라서 처음 한 번 맞추면 더 정확해져요.<br>
+      ① 거리를 아는 깃대(예: 100m 말뚝 근처 깃대) 앞에 서서<br>
+      ② <b>측정</b> 탭에서 두 줄을 깃대에 맞춘 뒤<br>
+      ③ 여기로 와서 그 거리를 넣고 <b>지금 맞추기</b>를 누르세요.</p>
+    <div class="stepper">
+      <button class="btn round" data-hold="knownD" data-v="-1"><i class="fas fa-minus"></i></button>
+      <div class="val" data-bind="set.knownD"></div>
+      <button class="btn round" data-hold="knownD" data-v="1"><i class="fas fa-plus"></i></button>
+    </div>
+    <button class="btn dark wide" data-act="calib"><i class="fas fa-check"></i> 지금 맞추기</button>
+    <div class="row2">
+      <span class="small" data-bind="set.calib"></span>
+      <button class="btn sm light" data-act="calibreset">처음 값으로</button>
+    </div>
+  </div>
+
+  <div class="set-group">
+    <h3><i class="fas fa-question-circle"></i> 사용 방법</h3>
+    <p>
+      <b>지도</b>: 위성 지도에서 깃대 자리를 누르면 내 위치(GPS)에서 거리가 나와요. 가장 정확해요(오차 약 3~5m).<br>
+      <b>측정</b>: 카메라 화면의 두 줄을 깃대에 맞춰 거리를 짐작해요. 멀수록 확대(×4, ×8)를 쓰세요.<br>
+      <b>보정 거리</b>: 오르막·내리막, 바람, 기온, 해발 높이를 반영해 "실제로 쳐야 할 거리"를 보여 줘요.<br>
+      <b>기록</b>: 친 자리와 떨어진 자리를 저장해 클럽별 실제 거리를 모아요.<br>
+      모든 기록은 이 폰 안에만 저장돼요.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 아래 탭 ============ -->
+<nav class="tabbar">
+  <button data-act="tab" data-v="measure" data-on="tab:measure"><i class="fas fa-crosshairs"></i><span>측정</span></button>
+  <button data-act="tab" data-v="map" data-on="tab:map"><i class="fas fa-map-marked-alt"></i><span>지도</span></button>
+  <button data-act="tab" data-v="clubs" data-on="tab:clubs"><i class="fas fa-golf-ball"></i><span>클럽</span></button>
+  <button data-act="tab" data-v="record" data-on="tab:record"><i class="fas fa-chart-bar"></i><span>기록</span></button>
+  <button data-act="tab" data-v="settings" data-on="tab:settings"><i class="fas fa-cog"></i><span>설정</span></button>
+</nav>
+
+<!-- ============ 아래에서 올라오는 창 ============ -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-back" data-act="closesheet"></div>
+  <div class="sheet-panel">
+    <div id="sheet-wind" class="sheet-part">
+      <h2><i class="fas fa-wind"></i> 바람 설정</h2>
+      <div class="seg dark-seg">
+        <button class="btn" data-act="wmode" data-v="auto" data-on="wmode:auto">자동 (날씨)</button>
+        <button class="btn" data-act="wmode" data-v="manual" data-on="wmode:manual">직접 입력</button>
+      </div>
+      <p class="sheet-note" data-show="wmode.auto" data-bind="w.auto"></p>
+      <div data-show="wmode.manual">
+        <p class="sheet-note">위쪽이 <b>목표(깃대) 방향</b>이에요. 바람이 <b>불어오는 쪽</b>을 누르세요.</p>
+        <div class="ring">
+          <button class="rb" style="--a:0deg"   data-act="wrel" data-v="0"   data-on="wrel:0"><i class="fas fa-arrow-down" style="transform:rotate(0deg)"></i></button>
+          <button class="rb" style="--a:45deg"  data-act="wrel" data-v="45"  data-on="wrel:45"><i class="fas fa-arrow-down" style="transform:rotate(45deg)"></i></button>
+          <button class="rb" style="--a:90deg"  data-act="wrel" data-v="90"  data-on="wrel:90"><i class="fas fa-arrow-down" style="transform:rotate(90deg)"></i></button>
+          <button class="rb" style="--a:135deg" data-act="wrel" data-v="135" data-on="wrel:135"><i class="fas fa-arrow-down" style="transform:rotate(135deg)"></i></button>
+          <button class="rb" style="--a:180deg" data-act="wrel" data-v="180" data-on="wrel:180"><i class="fas fa-arrow-down" style="transform:rotate(180deg)"></i></button>
+          <button class="rb" style="--a:225deg" data-act="wrel" data-v="225" data-on="wrel:225"><i class="fas fa-arrow-down" style="transform:rotate(225deg)"></i></button>
+          <button class="rb" style="--a:270deg" data-act="wrel" data-v="270" data-on="wrel:270"><i class="fas fa-arrow-down" style="transform:rotate(270deg)"></i></button>
+          <button class="rb" style="--a:315deg" data-act="wrel" data-v="315" data-on="wrel:315"><i class="fas fa-arrow-down" style="transform:rotate(315deg)"></i></button>
+          <div class="center">
+            <i class="fas fa-flag"></i>
+            <div class="c-num" data-bind="w.speed"></div>
+            <div class="lbl">m/s</div>
+          </div>
+        </div>
+        <p class="sheet-note center-t" data-bind="w.manualText"></p>
+        <div class="stepper">
+          <button class="btn round lime" data-hold="wspeed" data-v="-1"><i class="fas fa-minus"></i></button>
+          <div class="val">바람 세기</div>
+          <button class="btn round lime" data-hold="wspeed" data-v="1"><i class="fas fa-plus"></i></button>
+        </div>
+      </div>
+    </div>
+    <div id="sheet-pick" class="sheet-part"></div>
+    <button class="btn ghost xl" data-act="closesheet">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="28%" cy="18%" r="100%">
+      <stop offset="0" stop-color="#2E9A5C"/>
+      <stop offset=".42" stop-color="#135A33"/>
+      <stop offset="1" stop-color="#05170F"/>
+    </radialGradient>
+    <pattern id="mow" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+      <rect width="36" height="72" fill="#ffffff" opacity=".05"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset=".62" stop-color="#D7FF3A" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#D7FF3A" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#D7FF3A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#1F7A47" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#03110A" stop-opacity=".75"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4FFB0"/>
+      <stop offset=".35" stop-color="#D7FF3A"/>
+      <stop offset="1" stop-color="#8DBA0E"/>
+    </linearGradient>
+    <linearGradient id="flag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6FFB8"/>
+      <stop offset=".45" stop-color="#D7FF3A"/>
+      <stop offset="1" stop-color="#93C40F"/>
+    </linearGradient>
+    <linearGradient id="pole" x1="0" x2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".6" stop-color="#F1EBDC"/>
+      <stop offset="1" stop-color="#B9AF96"/>
+    </linearGradient>
+    <radialGradient id="cup" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="1" stop-color="#0B2A1A"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".5"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <!-- 배경: 잔디 깎은 줄무늬 -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#mow)"/>
+  <circle cx="256" cy="256" r="236" fill="url(#glow)"/>
+
+  <!-- 조준경 -->
+  <circle cx="256" cy="256" r="160" fill="url(#lens)"/>
+  <g filter="url(#sh)">
+    <circle cx="256" cy="256" r="166" fill="none" stroke="url(#ring)" stroke-width="18"/>
+  </g>
+  <circle cx="256" cy="256" r="146" fill="none" stroke="#F1EBDC" stroke-opacity=".35" stroke-width="2"/>
+  <!-- 눈금 -->
+  <g stroke="#F1EBDC" stroke-opacity=".6" stroke-width="5" stroke-linecap="round">
+    <path d="M256 112v14" transform="rotate(30 256 256)"/>
+    <path d="M256 112v14" transform="rotate(60 256 256)"/>
+    <path d="M256 112v14" transform="rotate(120 256 256)"/>
+    <path d="M256 112v14" transform="rotate(150 256 256)"/>
+    <path d="M256 112v14" transform="rotate(210 256 256)"/>
+    <path d="M256 112v14" transform="rotate(240 256 256)"/>
+    <path d="M256 112v14" transform="rotate(300 256 256)"/>
+    <path d="M256 112v14" transform="rotate(330 256 256)"/>
+  </g>
+  <g filter="url(#soft)" stroke="#F1EBDC" stroke-width="14" stroke-linecap="round">
+    <path d="M256 52v62M256 398v62M52 256h62M398 256h62"/>
+  </g>
+
+  <!-- 그린 위 홀컵 -->
+  <ellipse cx="248" cy="344" rx="92" ry="20" fill="#000" opacity=".28"/>
+  <ellipse cx="240" cy="340" rx="22" ry="8" fill="url(#cup)"/>
+
+  <!-- 깃대와 깃발 -->
+  <g filter="url(#sh)">
+    <rect x="233" y="152" width="13" height="190" rx="6.5" fill="url(#pole)"/>
+    <path d="M246 160 C286 150 306 174 350 162 C336 184 342 200 356 220 C312 230 292 206 246 216 Z" fill="url(#flag)"/>
+    <path d="M246 160 C286 150 306 174 350 162 C340 176 338 186 342 196 C318 188 290 180 246 188 Z" fill="#fff" opacity=".18"/>
+    <circle cx="239.5" cy="151" r="10" fill="#FFFFFF"/>
+  </g>
+
+  <!-- 위쪽 광택 -->
+  <path d="M0 0H512V200C380 236 132 236 0 200Z" fill="url(#gloss)"/>
+</svg>
