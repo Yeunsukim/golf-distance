@@ -4,6 +4,7 @@
   --lime:#D7FF3A; --cream:#F1EBDC; --cream2:#E3D9C3; --ink:#0D2418;
   --warn:#FF9F43; --red:#FF5A4E;
   --nav:84px;
+  --pad:calc(env(safe-area-inset-bottom) * .25); /* 아이폰 아래 홈 막대 자리: 빈 띠가 생기지 않게 조금만 남긴다 */
   --f-num:'Anton', Impact, 'Arial Narrow', sans-serif;
   --f-mono:'Space Mono', ui-monospace, Menlo, monospace;
   --f-ui:'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -16,14 +17,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 [hidden]{display:none!important}
 b{font-weight:800}
 
-.screen{position:absolute;left:0;right:0;top:0;bottom:calc(var(--nav) + env(safe-area-inset-bottom));display:none;overflow:hidden}
+.screen{position:absolute;left:0;right:0;top:0;bottom:calc(var(--nav) + var(--pad));display:none;overflow:hidden}
 .screen.active{display:block}
 .screen.scroll{overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px;-webkit-overflow-scrolling:touch;
   background:radial-gradient(120% 60% at 100% 0%, rgba(215,255,58,.10), transparent 60%), var(--g8)}
 .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 
 /* ---------- 아래 탭 ---------- */
-.tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--pad));padding-bottom:var(--pad);
   display:grid;grid-template-columns:repeat(5,1fr);background:var(--g9);border-top:1px solid rgba(241,235,220,.14);z-index:900}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;color:rgba(241,235,220,.55)}
 .tabbar button i{font-size:25px}
@@ -229,5 +230,5 @@ b{font-weight:800}
 .inst-steps li::before{content:counter(st);flex:none;width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--ink);font-family:var(--f-num);font-size:22px;display:flex;align-items:center;justify-content:center}
 .inst-steps i{color:var(--lime)}
 
-.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav) + 100px + env(safe-area-inset-bottom));z-index:2000;background:var(--ink);color:var(--lime);border:2px solid var(--lime);
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav) + 100px + var(--pad));z-index:2000;background:var(--ink);color:var(--lime);border:2px solid var(--lime);
   border-radius:20px;padding:16px;font-weight:800;font-size:17px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.45}
