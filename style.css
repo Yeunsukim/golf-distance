@@ -48,8 +48,6 @@ b{font-weight:800}
 /* ---------- 측정 화면 ---------- */
 #scr-measure{background:radial-gradient(90% 60% at 50% 35%, #2a7d4a, var(--g8) 75%)}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
-.scope{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.scope-ring{width:min(94vw,64vh);aspect-ratio:1;border-radius:50%;flex:none;box-shadow:0 0 0 200vmax rgba(8,36,26,.5);border:2px solid rgba(241,235,220,.5)}
 .drag-zone{position:absolute;left:104px;right:0;top:90px;bottom:170px;z-index:1;touch-action:none}
 
 .m-top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:3}
@@ -219,6 +217,15 @@ b{font-weight:800}
 .pick-grid .btn{min-height:80px;flex-direction:column;gap:2px;border-radius:20px;padding:4px}
 .pick-grid .btn b{font-family:var(--f-num);font-size:30px;font-weight:400;line-height:1}
 .pick-grid .btn small{font-size:12px;font-weight:700}
+
+.inst-head{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.inst-icon{width:84px;height:84px;border-radius:20px;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.inst-head h2{margin:0 0 6px}
+.inst-sub{margin:0;font-size:16px;line-height:1.5;opacity:.9}
+.inst-steps{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.inst-steps li{counter-increment:st;display:flex;align-items:center;gap:12px;background:rgba(241,235,220,.1);border-radius:18px;padding:14px;font-size:18px;line-height:1.45}
+.inst-steps li::before{content:counter(st);flex:none;width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--ink);font-family:var(--f-num);font-size:22px;display:flex;align-items:center;justify-content:center}
+.inst-steps i{color:var(--lime)}
 
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 100px + env(safe-area-inset-bottom));z-index:2000;background:var(--ink);color:var(--lime);border:2px solid var(--lime);
   border-radius:20px;padding:16px;font-weight:800;font-size:17px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.45}

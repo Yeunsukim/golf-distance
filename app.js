@@ -463,6 +463,10 @@ const SHOW = {
   'rec.pending': () => !!S.pending,
   'wmode.auto': () => S.windMode === 'auto',
   'wmode.manual': () => S.windMode === 'manual',
+  'inst.native': () => R.inst === 'native',
+  'inst.ios': () => R.inst === 'ios',
+  'inst.other': () => R.inst === 'other',
+  'inst.notyet': () => !isInstalled(),
 };
 const ROT = { 'm.wind': () => { const w = camWind(); return w.known ? w.rel : null; } };
 
@@ -501,11 +505,36 @@ function openSheet(name) {
   R.sheet = name;
   $('#sheet-wind').hidden = name !== 'wind';
   $('#sheet-pick').hidden = name !== 'pick';
+  $('#sheet-install').hidden = name !== 'install';
   if (name === 'pick') renderPick();
+  if (name === 'install') R.inst = installPrompt ? 'native' : IS_IOS ? 'ios' : 'other';
   $('#sheet').hidden = false;
   refresh();
 }
 function closeSheet() { $('#sheet').hidden = true; R.sheet = null; }
+
+/* ---------------- 홈 화면 설치 안내 (처음 한 번만) ---------------- */
+let installPrompt = null;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();          // 브라우저 기본 안내 대신 우리 창으로 보여 준다
+  installPrompt = e;
+  if (R.sheet === 'install') { R.inst = 'native'; refresh(); }  // 안내 창이 이미 떠 있으면 설치 버튼으로 바꾼다
+  maybeShowInstall();
+});
+addEventListener('appinstalled', () => { installPrompt = null; S.installShown = true; save(); refresh(); });
+function maybeShowInstall() {
+  if (S.installShown || isInstalled() || R.sheet) return;
+  S.installShown = true; save();
+  openSheet('install');
+}
+function scheduleInstallHint() {
+  if (S.installShown || isInstalled()) return;
+  // 안드로이드 크롬은 설치 신호(beforeinstallprompt)가 오면 바로 띄우고,
+  // 아이폰·다른 브라우저는 잠시 뒤 설치 방법을 보여 준다
+  setTimeout(() => { if (IS_IOS || !installPrompt) maybeShowInstall(); }, IS_IOS ? 1200 : 4000);
+}
 
 /* ---------------- 탭 이동 ---------------- */
 function showTab(t) {
@@ -541,6 +570,14 @@ const ACT = {
   wmode: el => { S.windMode = el.dataset.v; save(); refresh(); },
   wrel: el => { S.manualWind.rel = +el.dataset.v; S.windMode = 'manual'; save(); refresh(); },
   closesheet: () => closeSheet(),
+  installsheet: () => openSheet('install'),
+  install: async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    const r = await installPrompt.userChoice.catch(() => ({}));
+    installPrompt = null; closeSheet(); refresh();
+    if (r.outcome === 'accepted') toast('설치했어요! 홈 화면의 아이콘을 누르세요');
+  },
   wxrefresh: () => { if (!R.pos) { toast('내 위치를 아직 못 찾았어요'); return; } loadWeather(true); },
   me: () => {
     if (!map) return;
@@ -641,6 +678,7 @@ function init() {
   applySpread(); applyZoom();
   startGPS();
   refresh();
+  scheduleInstallHint();
   setInterval(() => { if (R.tab === 'measure' && R.cam.on && !R.cam.frozen) refresh(); }, 150);
   setInterval(() => loadWeather(false), 60e3);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -26,7 +26,6 @@
 <!-- ============ 1. 측정 (카메라 조준) ============ -->
 <section class="screen active" id="scr-measure">
   <video id="cam" playsinline muted autoplay></video>
-  <div class="scope"><div class="scope-ring"></div></div>
   <div class="drag-zone" id="drag-zone"></div>
 
   <div class="m-top">
@@ -41,7 +40,6 @@
 
   <div class="reticle">
     <svg viewBox="-100 -100 200 200" width="200" height="200" aria-hidden="true">
-      <circle r="62" fill="none" stroke="rgba(241,235,220,.55)" stroke-width="1.5"/>
       <path d="M-96 0H-14M14 0H96M0 -96V-14M0 14V96" stroke="#F1EBDC" stroke-width="2"/>
     </svg>
     <div class="fline top"></div>
@@ -226,6 +224,12 @@
     </div>
   </div>
 
+  <div class="set-group" data-show="inst.notyet">
+    <h3><i class="fas fa-download"></i> 홈 화면에 설치</h3>
+    <p>앱처럼 아이콘으로 바로 열 수 있어요.</p>
+    <button class="btn dark wide" data-act="installsheet">설치 방법 보기</button>
+  </div>
+
   <div class="set-group">
     <h3><i class="fas fa-question-circle"></i> 사용 방법</h3>
     <p>
@@ -284,6 +288,28 @@
       </div>
     </div>
     <div id="sheet-pick" class="sheet-part"></div>
+    <div id="sheet-install" class="sheet-part">
+      <div class="inst-head">
+        <img src="icon-192.png" alt="" class="inst-icon">
+        <div>
+          <h2>홈 화면에 설치하기</h2>
+          <p class="inst-sub">설치하면 앱처럼 아이콘을 눌러 바로 열고, 화면도 더 넓게 쓸 수 있어요.</p>
+        </div>
+      </div>
+      <div data-show="inst.native">
+        <button class="btn lime xl" data-act="install"><i class="fas fa-download"></i> 설치하기</button>
+      </div>
+      <ol class="inst-steps" data-show="inst.ios">
+        <li><span>화면 아래쪽 <b>공유 버튼</b> <i class="fas fa-external-link-square-alt"></i> 을 누르세요</span></li>
+        <li><span>목록에서 <b>홈 화면에 추가</b> <i class="far fa-plus-square"></i> 를 누르세요</span></li>
+        <li><span>오른쪽 위 <b>추가</b>를 누르면 끝!</span></li>
+      </ol>
+      <ol class="inst-steps" data-show="inst.other">
+        <li><span>브라우저 오른쪽 위 <b>메뉴</b> <i class="fas fa-ellipsis-v"></i> 를 누르세요</span></li>
+        <li><span><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요</span></li>
+        <li><span><b>설치</b>(또는 추가)를 누르면 끝!</span></li>
+      </ol>
+    </div>
     <button class="btn ghost xl" data-act="closesheet">닫기</button>
   </div>
 </div>
