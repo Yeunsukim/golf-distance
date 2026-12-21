@@ -529,6 +529,19 @@ function maybeShowInstall() {
   S.installShown = true; save();
   openSheet('install');
 }
+/* 화면 실제 높이 맞추기: 아이폰 홈 화면 앱은 innerHeight가 위쪽 상태 표시줄만큼 짧게 나와
+   아래 탭이 떠 보인다 → 그때는 폰 화면 전체 높이(screen.height)를 쓴다 */
+function fitHeight() {
+  let h = innerHeight;
+  if (IS_IOS && isInstalled()) {
+    const full = innerWidth < innerHeight ? screen.height : screen.width;
+    if (full > h && full - h < 140) h = full;
+  }
+  document.documentElement.style.setProperty('--app-h', h + 'px');
+}
+addEventListener('resize', fitHeight);
+addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
+
 function scheduleInstallHint() {
   if (S.installShown || isInstalled()) return;
   // 안드로이드 크롬은 설치 신호(beforeinstallprompt)가 오면 바로 띄우고,
@@ -674,6 +687,7 @@ function stopHold() { clearTimeout(holdT1); clearInterval(holdT2); }
 
 /* ---------------- 시작 ---------------- */
 function init() {
+  fitHeight();
   renderClubList(); renderGaps(); renderRecordLists();
   applySpread(); applyZoom();
   startGPS();

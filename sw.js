@@ -1,5 +1,5 @@
 /* 데이터가 약한 골프장에서도 앱이 열리도록 화면 파일을 폰에 보관해 두는 장치 */
-const CACHE = 'golf-dist-v2';
+const CACHE = 'golf-dist-v3';
 const CORE = ['./', './index.html', './style.css', './app.js', './manifest.json',
   './favicon.svg', './favicon-32.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
